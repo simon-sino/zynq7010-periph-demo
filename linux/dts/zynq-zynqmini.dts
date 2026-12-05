@@ -1,0 +1,114 @@
+/*
+ * Zynq mini — custom board, xc7z010clg400-1, 512 MB DDR3L
+ *
+ * Facts taken from vivado/ps_config.tcl in this project (authoritative):
+ *   ENET0  : MIO 16..27, MDIO MIO 52..53, 1000 Mbps, PHY = RTL8211E at MDIO addr 0
+ *   USB0   : ULPI, MIO 28..39, PHY reset on MIO 46 (active low, USB3320)
+ *   SD0    : MIO 40..45, no card-detect, no write-protect, no power-enable
+ *   QSPI   : MIO 1..6, single SS, x4
+ *   UART1  : MIO 48..49, 115200 console
+ *   I2C0   : NOT enabled in the PS7 config (AT24C08 on MIO50/51 is not wired yet)
+ *
+ * MIO pad configuration is done by ps7_init (FSBL) and re-done by u-boot from
+ * ps7_init_gpl, exactly like the Xilinx/Avnet reference boards, so this dts
+ * carries no pinctrl nodes.
+ */
+/dts-v1/;
+
+#include "zynq-7000.dtsi"
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	model = "Zynq mini (xc7z010clg400-1)";
+	compatible = "xlnx,zynq-7000";
+
+	aliases {
+		ethernet0 = &gem0;
+		serial0 = &uart1;
+		mmc0 = &sdhci0;
+	};
+
+	chosen {
+		bootargs = "console=ttyPS1,115200 earlycon root=/dev/mmcblk0p2 rw rootwait";
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x0 0x20000000>;		/* 512 MB DDR3L */
+	};
+
+	/* USB3320 ULPI PHY: reset is MIO 46 (see pcw USB0_RESET_IO) */
+	usb_phy0: phy0 {
+		compatible = "usb-nop-xceiv";
+		#phy-cells = <0>;
+		reset-gpios = <&gpio0 46 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&gem0 {
+	status = "okay";
+	phy-mode = "rgmii-id";
+	phy-handle = <&ethernet_phy>;
+
+	ethernet_phy: ethernet-phy@0 {
+		reg = <0>;
+		device_type = "ethernet-phy";
+	};
+};
+
+&sdhci0 {
+	status = "okay";
+	bus-width = <4>;
+	/* no CD/WP pins on this board -> poll for card insertion */
+	broken-cd;
+	disable-wp;
+};
+
+&uart1 {
+	status = "okay";
+};
+
+&usb0 {
+	status = "okay";
+	dr_mode = "host";
+	usb-phy = <&usb_phy0>;
+};
+
+&qspi {
+	status = "okay";
+	num-cs = <1>;
+	is-dual = <0>;
+
+	flash@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+		spi-tx-bus-width = <4>;
+		spi-rx-bus-width = <4>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "boot";
+				reg = <0x00000000 0x00800000>;	/* BOOT.bin (FSBL+bit+u-boot) */
+				read-only;
+			};
+			partition@800000 {
+				label = "uenv";
+				reg = <0x00800000 0x00080000>;
+			};
+			partition@880000 {
+				label = "spare";
+				reg = <0x00880000 0x01800000>;
+			};
+		};
+	};
+};
+
+&gpio0 {
+	status = "okay";
+};

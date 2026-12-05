@@ -1,0 +1,17 @@
+# DHCP first, plus a fixed 169.254/16 address as a fallback so a direct
+# PC-to-board cable (no DHCP server) is reachable - that is how this board was
+# brought up over bare-metal.
+#
+# Match on Name=e* and NOT Name=eth0: systemd-udevd renames the GEM interface to
+# end0 (systemd's predictable names), so a Name=eth0 rule never matches and the
+# board ends up with no IPv4 address at all.  OriginalName= is not honoured by
+# every systemd release, e* is safe on this board (one GEM port).
+[Match]
+Name=e*
+
+[Network]
+DHCP=yes
+Address=169.254.161.100/16
+
+[Link]
+RequiredForOnline=no

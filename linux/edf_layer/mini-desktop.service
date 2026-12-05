@@ -1,0 +1,31 @@
+[Unit]
+Description=Minimal X desktop (twm + xterm) on the PL framebuffer
+Documentation=file:///usr/bin/mini-desktop-session
+# The X server needs the tty; take tty1 away from getty and start late enough
+# that /dev/fb0 (simple-framebuffer), /dev/input and the tmpfiles-provided
+# directories (/var/volatile/log, /tmp/.X11-unix) all exist.
+After=systemd-user-sessions.service local-fs.target systemd-tmpfiles-setup.service
+Wants=systemd-tmpfiles-setup.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+# startx <client> -- <server args>: run the server on tty1 so it owns the VT
+# -s 0 -dpms: the X server's default screen saver fires after 10 min idle and
+# paints the framebuffer black; with a dead USB dongle there is no input to wake
+# it, so the board looked "black with signal" after sitting idle.  Disable both
+# the saver and DPMS (xset is not installed in this image, so use server flags).
+ExecStart=/usr/bin/startx /usr/bin/mini-desktop-session -- vt1 -s 0 -dpms
+StandardInput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+Restart=on-failure
+RestartSec=3
+# X needs a writable /tmp and Xauthority; keep it simple, no PAM session
+Environment=HOME=/root
+
+[Install]
+WantedBy=multi-user.target

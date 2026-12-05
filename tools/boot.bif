@@ -1,0 +1,8 @@
+// Zynq-7010 boot image: FSBL -> PL bitstream -> bare-metal test app
+// Assembled by tools/make_bootbin.sh
+the_ROM_image:
+{
+	[bootloader]C:/Users/Simon/Documents/Zynq/zynq7010_periph_demo/vitis/demo_platform/zynq_fsbl/build/fsbl.elf
+	C:/Users/Simon/Documents/Zynq/zynq7010_periph_demo/vivado/design_1_wrapper.bit
+	C:/Users/Simon/Documents/Zynq/zynq7010_periph_demo/vitis/demo_app/src/build/demo_app.elf
+}

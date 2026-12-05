@@ -1,0 +1,41 @@
+# --- build trees / generated output -------------------------------------
+*.runs/
+*.cache/
+*.gen/
+*.hw/
+*.sim/
+*.ip_user_files/
+vivado/NA/
+build/
+tmp/
+sdt_fb*/
+*.wic
+*.wic.xz
+*.img
+*.elf
+*.o
+*.d
+*.a
+
+# --- vivado / vitis noise ------------------------------------------------
+*.jou
+*.log
+*.str
+*.pb
+webtalk*
+xsim.dir/
+.Xil/
+NA/
+
+# --- python / editor -----------------------------------------------------
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- keep the artefacts that matter --------------------------------------
+!vivado/*.bit
+!vivado/*.xsa
+!timing_summary.txt

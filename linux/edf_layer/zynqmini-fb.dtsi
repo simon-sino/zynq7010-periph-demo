@@ -1,0 +1,41 @@
+/*
+ * simple-framebuffer node, appended via device-tree.bb's EXTRA_DT_INCLUDE_FILES.
+ *
+ * Why this file exists: gen-machine-conf/lopper keeps `reserved-memory` from the
+ * board overlay but DROPS arbitrary children of `/chosen`, so the framebuffer
+ * node never reaches conf/dts/<machine>/cortexa9-linux.dts (the file device-tree.bb
+ * actually compiles) even though system-top.dts has it. EXTRA_DT_INCLUDE_FILES
+ * appends a #include to the flattened DTS, i.e. after lopper has run.
+ *
+ * Values must match fb_hdmi_top.vhd / fb_scanout.vhd:
+ *   FB_BASE 0x1E000000, 1280x720, stride 5120 (1280*4), format x8r8g8b8
+ * and the reserved-memory region declared in linux/dts/zynqmini.dtsi.
+ */
+
+/ {
+	chosen {
+		/*
+		 * The kernel registers the UART at 0xe0001000 as **ttyPS0** (the DT
+		 * alias serial0 points at uart1, so the xuartps driver numbers it 0),
+		 * not ttyPS1.  With console=ttyPS1 the kernel boots and works but
+		 * every message is discarded, which looks exactly like a hang after
+		 * "Starting kernel ...".
+		 *
+		 * earlyprintk is long dead in modern kernels - earlycon is what makes
+		 * the very first lines visible, before the tty driver probes.
+		 *
+		 * boot.scr still appends "root=PARTUUID=..." to whatever is here.
+		 */
+		bootargs = "earlycon console=ttyPS0,115200";
+
+		framebuffer@1E000000 {
+			compatible = "simple-framebuffer";
+			reg = <0x1E000000 0x00800000>;	/* 8 MB, same as reserved-memory */
+			width = <1280>;
+			height = <720>;
+			stride = <5120>;		/* width * 4 bytes */
+			format = "x8r8g8b8";
+			status = "okay";
+		};
+	};
+};

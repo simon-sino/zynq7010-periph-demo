@@ -1,0 +1,6 @@
+// FSBL + verified 720p HDMI pattern generator (no application)
+the_ROM_image:
+{
+	[bootloader] fsbl.elf
+	hdmi_ref_top.bit
+}

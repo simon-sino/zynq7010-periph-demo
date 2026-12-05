@@ -1,0 +1,4 @@
+domain_path: C:/Users/Simon/Documents/Zynq/zynq7010_periph_demo/vitis/demo_platform/export/demo_platform/sw/standalone
+app_src_dir: C:\AMDDesignTools\2026.1\Vitis\data\embeddedsw\lib\sw_apps\empty_application
+template: empty_application
+lang: c

@@ -1,0 +1,95 @@
+/*
+ * Zynq mini board overlay (xc7z010clg400-1, 512 MB DDR3L)
+ *
+ * Passed to sdtgen as -user_dts, so this is an overlay on the generated SDT:
+ * zynq-7000.dtsi + pl.dtsi + pcw.dtsi are already pulled in by system-top.dts.
+ *
+ * Facts from vivado/ps_config.tcl:
+ *   ENET0  MIO16-27 + MDIO MIO52-53, RTL8211E at MDIO address 0
+ *   USB0   ULPI MIO28-39, PHY reset = MIO46 (pcw.dtsi already sets usb-reset)
+ *   SD0    MIO40-45, no card-detect, no write-protect  -> broken-cd
+ *   UART1  MIO48-49, 115200 console
+ *
+ * NOTE: no "#include <dt-bindings/...>" here on purpose - gen-machine-conf feeds
+ * this file to "cpp -nostdinc -I include" with CWD=build/, so the dt-bindings
+ * include path does not resolve and lopper fails. Use numeric values instead:
+ * GPIO_ACTIVE_LOW == 1.
+ */
+
+/ {
+	model = "Zynq mini (xc7z010clg400-1)";
+	compatible = "xlnx,zynq-7000";
+
+	/* USB3320 ULPI phy: no register interface, just the reset line */
+	usb_phy0: phy0 {
+		compatible = "usb-nop-xceiv";
+		#phy-cells = <0>;
+		reset-gpios = <&gpio0 46 1>;	/* MIO46, GPIO_ACTIVE_LOW */
+	};
+
+	/*
+	 * Framebuffer for the PL scanout (fb_scanout.vhd) driving HDMI.
+	 * The PL reads this DDR region continuously and streams it to TMDS, so
+	 * Linux only needs the "simple-framebuffer" binding - no driver at all.
+	 * Must match FB_BASE / H_ACTIVE / V_ACTIVE / STRIDE in fb_hdmi_top.vhd.
+	 */
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		fb_reserved: framebuffer@1e000000 {
+			reg = <0x1E000000 0x00800000>;	/* 8 MB */
+			no-map;				/* keep it out of the linear map */
+		};
+	};
+
+	chosen {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		framebuffer@1E000000 {
+			compatible = "simple-framebuffer";
+			reg = <0x1E000000 0x00800000>;
+			width = <1280>;
+			height = <720>;
+			stride = <5120>;		/* 1280 * 4 */
+			format = "x8r8g8b8";
+			status = "okay";
+		};
+	};
+};
+
+&gem0 {
+	status = "okay";
+	phy-mode = "rgmii-id";
+	phy-handle = <&ethernet_phy>;
+
+	mdio {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ethernet_phy: ethernet-phy@0 {
+			reg = <0>;
+			device_type = "ethernet-phy";
+		};
+	};
+};
+
+&sdhci0 {
+	status = "okay";
+	bus-width = <4>;
+	broken-cd;		/* no CD pin on this board: poll for the card */
+	disable-wp;		/* no WP pin */
+};
+
+&usb0 {
+	status = "okay";
+	dr_mode = "host";
+	usb-phy = <&usb_phy0>;
+};
+
+&uart1 {
+	status = "okay";
+};

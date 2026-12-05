@@ -1,0 +1,11 @@
+#!/bin/sh
+# Minimal X session for the zynq_mini board.
+# The display is the PL scanout speaking HDMI (simple-framebuffer => /dev/fb0).
+# Zynq-7010 has no GPU, so everything is software rendered by the X server.
+
+# quiet the "no xrdb" complaints
+[ -f /etc/X11/Xresources ] && xrdb -merge /etc/X11/Xresources 2>/dev/null
+
+twm &
+
+exec xterm -geometry 120x34 -bg black -fg white -fn fixed
