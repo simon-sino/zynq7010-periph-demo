@@ -3,6 +3,14 @@
 自定义 Zynq-7010 板（`xc7z010clg400-3`）的外设 bring-up 与 Linux 桌面移植工程。
 包含硬件工程、裸机自检程序、EDF( Yocto ) Linux 构建脚本、原理图/网表/器件规格书和全部实测记录。
 
+> **硬件来源 / Hardware credit**
+> 本板的原理图、PCB 与硬件设计**并非本人原创**，原作者为立创开源硬件平台（OSHWHub）用户
+> **[yydsdx](https://oshwhub.com/yydsdx)**，项目名 **`zynq_mini_pi_S`**。
+> 本仓库中的 `docs/hardware/` 是其公开资料的副本，版权归原作者所有；
+> 本仓库新增的是软件侧工作（Vivado 工程、裸机自检、EDF Linux 移植、桌面与调试记录）。
+> 如需转载或商用硬件设计，请遵循原项目在 OSHWHub 上的授权条款并注明原作者。
+
+
 ## 硬件
 
 | 项目 | 型号 / 说明 |
@@ -111,6 +119,13 @@ bash tools/make_bootbin.sh      # FSBL + bit + app.elf -> BOOT.bin
 - ULPI 视口时序对照 U-Boot `drivers/usb/ulpi/ulpi-viewport.c`
 - TXS02612 电平转换：CMD/DAT 上不应再加外部上拉（Trenz Wiki）
 
-## 许可
+## 致谢与许可
 
-仅作个人学习/参考用，无任何担保。原理图与器件规格书版权归其各自所有者。
+- **硬件设计**：立创开源硬件平台（OSHWHub）用户 [yydsdx](https://oshwhub.com/yydsdx) 的开源项目
+  **`zynq_mini_pi_S`** —— 原理图、PCB、IO 定义均出自该项目，版权归原作者；`docs/hardware/`
+  下文件仅作学习副本，转载/商用请遵循原项目授权并注明原作者。
+- **器件规格书**：DDR3L / USB3320C / RTL8211E 手册版权归 Micron、Microchip、Realtek 各自所有，
+  此处仅为方便查阅而收录。
+- **软件部分**（Vivado 工程、Vitis 自检程序、EDF 层与脚本、文档）：本人原创，仅作学习参考，
+  不提供任何担保。
+
